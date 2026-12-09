@@ -56,10 +56,17 @@ Include button ("Ctrl+click or Shift+click to choose several rows; Ctrl+A for al
 updating index. Indicat writes the em space straight into the INDEX field (`\e "<U+2003>"`,
 `docx_io._index_field_para`), which looks correct, so Word is doing something to it.
 
-**Open question for Beaux:** which way of writing it works in Word. Sent him "Em space
-test.docx" (four INDEX fields: A as now; B a nested `SYMBOL 8195 \u` field; C the em space with
-the font named on its run; D an ordinary space). Build the fix with whichever works; the
-en space (U+2002) likely needs the same.
+**Test 1 (Beaux, 2026-12-09):** A (as now) → "3:14#1"; B (nested SYMBOL field) → "3:141", the
+nested field dropped; C (font named on the run) → "#"; D (ordinary space) → "3:14 1". So Word's
+live index can't hold an em space in `\e`, however it's written. Likely cause: Word only takes
+characters of the old Windows code page there (no em or en space in it).
+
+**Test 2 sent:** E em dash, F en space, G two no-break spaces, H four no-break spaces.
+
+**Likely fix (decide after test 2):** for a live index, write a stand-in Word accepts (e.g. no-break
+spaces) and say so in the log; in the finished/static copy Indicat makes, swap it for a real
+em space (Indicat already edits the finished copy's text, `word_com`). The PDF route writes its
+index itself, so the em space is fine there. Same for the en space.
 
 ## 0.4.2 (released 2026-10-18; see CHANGELOG.md)
 
