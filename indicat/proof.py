@@ -87,7 +87,7 @@ def _context_runs(par, context: str, size=8.5):
 
 
 # rows worth a second look (highlighted)
-CHECK_STATUSES = {"inferred", "inferred-weak", "check-name", "mt", "word-check"}
+CHECK_STATUSES = {"inferred", "inferred-weak", "verse-only", "check-name", "mt", "word-check"}
 
 
 def write_proof(path: Path, csv_path: Path, src: Path, occs, opts, used_word: bool, messages, res=None,

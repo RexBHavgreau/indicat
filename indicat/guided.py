@@ -238,6 +238,11 @@ class GuidedBuild(tk.Toplevel):
                         variable=self.v_whole).pack(anchor="w")
         self._para(opt, "Many indexes leave these out because they point to no particular verse.", fg="#555",
                    pady=(0, 6))
+        self.v_verse = tk.BooleanVar(value=self.s.get("verse_only", False))
+        ttk.Checkbutton(opt, text="Index verse-only references (“v. 16”, “vv. 3–4”)", variable=self.v_verse).pack(
+            anchor="w")
+        self._para(opt, "The chapter is taken from the reference before. Check these in the review list.",
+                   fg="#555", pady=(0, 6))
         self.v_bib = tk.BooleanVar(value=self.s.get("index_bibliography", False))
         ttk.Checkbutton(opt, text="Index the bibliography", variable=self.v_bib).pack(anchor="w")
         self._para(opt, "Usually off: a commentary title like “Luke 1:1–9:50” is not a reference to Luke. "
@@ -278,6 +283,7 @@ class GuidedBuild(tk.Toplevel):
             except tk.TclError:
                 pass
         self.s["whole_chapters"] = bool(self.v_whole.get())
+        self.s["verse_only"] = bool(self.v_verse.get())
         self.s["index_bibliography"] = bool(self.v_bib.get())
         self.s["mt_mode"] = self.v_mt.get()
 
@@ -564,6 +570,7 @@ class GuidedBuild(tk.Toplevel):
                 ("Language", PROFILES[code]["name"]),
                 ("Apocrypha", "indexed" if s.get("apocrypha") else "recognized, not indexed"),
                 ("Whole chapters", "indexed" if s.get("whole_chapters") else "left out"),
+                ("Verse-only references", "indexed" if s.get("verse_only") else "left out"),
                 ("Bibliography", "indexed" if s.get("index_bibliography") else "left out"),
                 ("Hebrew numbering", "indexed, marked [MT]" if s.get("mt_mode", "label") == "label" else "left out"),
                 ("Look", f"{self.app._lang_title(code)}; {LAYOUTS[s.get('index_layout', 'single')].lower()}; "

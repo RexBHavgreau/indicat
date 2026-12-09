@@ -2,7 +2,24 @@
 
 ## 0.4.3 — not released yet
 
+**New**
+
+* **Index verse-only references.** A new setting, "Index verse-only references"
+  (main window, Index menu and guided build), indexes references such as
+  "(v. 16)" or "(vv. 3–4)", taking the chapter from the reference before. It is
+  off by default. Indexed ones are marked yellow ("to check") in the review list
+  and the proofreading list, since the chapter is a guess from context.
+* **Review list:** a "Verse only" filter; **Ctrl+A** selects every row shown;
+  Space and double-click with several rows selected include them all (or
+  exclude them all when all are already included). A hint by the Include button
+  says how to select several rows.
+
 **Fixed**
+
+* Word: the "Em space" separation came out as "#" in the live index. Word turns
+  an em space in its index field into "#", so Indicat now writes an em quad,
+  which is the same width (tested in Word). Indexes made from a PDF keep the
+  real em space.
 
 * PDFs: a list of references with roman chapter numbers is read to the end, as
   modern lists are: "Heb. iii. 7, ix. 8, x. 15" gives Hebrews 3:7, 9:8 and

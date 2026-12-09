@@ -53,6 +53,8 @@ def main(argv=None):
         sp.add_argument("--layout", choices=["single", "testaments", "sections"], help="index layout")
         sp.add_argument("--settings", help="settings file exported from the app")
         sp.add_argument("--whole-chapters", action="store_true", help="index references to whole chapters")
+        sp.add_argument("--verse-only", action="store_true",
+                        help="index verse-only references (\"v. 16\"), the chapter taken from context")
         sp.add_argument("--bibliography", action="store_true", help="index the bibliography")
         sp.add_argument("--mt", choices=["label", "exclude"], help="verses in Hebrew numbering: [MT] or left out")
     j = sub.add_parser("jsx", help="write the InDesign script for the current settings")
@@ -75,6 +77,8 @@ def main(argv=None):
         cfg["scripture"] = False
     if getattr(a, "whole_chapters", False):
         cfg["whole_chapters"] = True
+    if getattr(a, "verse_only", False):
+        cfg["verse_only"] = True
     if getattr(a, "bibliography", False):
         cfg["index_bibliography"] = True
     if getattr(a, "mt", None):

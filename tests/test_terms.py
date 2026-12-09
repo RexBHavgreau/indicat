@@ -208,6 +208,19 @@ def test_greek_skip_list_upgrade():
     assert T.clean_set_name("Subjects (CSV, Windows)") == "Subjects"
 
 
+def test_verse_only_option():
+    """Verse-only references ("v. 16", the chapter from context) are indexed only when asked;
+    a verse whose chapter is unclear stays out either way."""
+    from indicat import settings as S
+    from indicat.pipeline import include_by_default
+    assert not include_by_default("verse-only", {}) and include_by_default("verse-only", {"verse_only": True})
+    assert not include_by_default("unresolved", {"verse_only": True})
+    assert include_by_default("explicit", {}) and not include_by_default("chapter-only", {"verse_only": True})
+    new = S.migrate({"_settings_version": 6, "whole_chapters": True})
+    assert new["_settings_version"] == S.SETTINGS_VERSION and "verse_only" not in new   # the default fills in
+    assert S.DEFAULTS["verse_only"] is False
+
+
 def test_settings_migration():
     with tempfile.TemporaryDirectory() as d:
         old = Path(d, "ScriptureIndexBuilder")

@@ -7,7 +7,7 @@ with Beaux.
 
 ## 0.4.3
 
-### 1. PDF route: lists of references with roman chapter numbers (built 2026-10-24, on the branch)
+### 1. PDF route: lists of references with roman chapter numbers (built 2026-10-24, merged)
 
 **Found on:** an old OCR'd book (2026-10-20). "Heb. iii. 7, ix. 8, x. 15" gives only Hebrews 3:7;
 "Matt. v. 3, 9, vi. 9" only Matthew 5:3. The modern form ("Heb. 3:7, 9:8, 10:15") gives all three.
@@ -27,7 +27,7 @@ stops at anything that isn't "roman. verse" or a bare verse, and where a book na
 ("Cant. ii. 4; 1 Paralip. xvi. 1" stays two references). Tests: `test_parser.test_older_citation_styles`,
 `test_pdf.test_old_style_lists`.
 
-### 2. Option to index verse-only references
+### 2. Option to index verse-only references (built 2026-12-09)
 
 **Found (2026-12-09):** "verse-only" references ("(v. 16)", "(vv. 3–4)", the chapter taken from
 context) are never indexed by default, and there's no setting to change that; in Beaux's book
@@ -39,7 +39,7 @@ with the book's settings. `pipeline.include_by_default` gives "verse-only" hits 
 value; the same in the InDesign script (`jsx.build_data` opts, `driver.js` inclusion), with a
 parity test. Hits whose chapter is unclear ("unresolved") stay out either way.
 
-### 3. Review list: act on many rows at once
+### 3. Review list: act on many rows at once (built 2026-12-09)
 
 **Found (2026-12-09):** no apparent way to include many rows at once. Include/Exclude already
 act on every selected row, but only Ctrl-click and Shift-click select several, nothing says
@@ -50,7 +50,11 @@ then Ctrl+A, then Include does the lot); Space and double-click with several row
 include them all (or exclude them all if all are already included); a short hint by the
 Include button ("Ctrl+click or Shift+click to choose several rows; Ctrl+A for all shown").
 
-### 4. Fix: em space separator came out as "#" in Word's live index
+**Built:** also a "Verse only" filter in the review list, and included verse-only rows are
+marked yellow ("to check") in the review list and the proofreading list (`REVIEW_STATUSES`,
+`proof.CHECK_STATUSES`), as the chapter comes from context. Settings version 7.
+
+### 4. Fix: em space separator came out as "#" in Word's live index (built 2026-12-09)
 
 **Found (2026-12-09):** separation "Em space" gave "#" between entry and page numbers in the
 updating index. Indicat writes the em space straight into the INDEX field (`\e "<U+2003>"`,

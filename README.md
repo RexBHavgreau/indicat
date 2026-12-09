@@ -62,6 +62,8 @@ In the main window:
      they're never mistaken for another book; with this off they're listed in
      grey and left out;
    * **Index references to whole chapters** ("Proverbs 5"; off by default);
+   * **Index verse-only references** ("v. 16", "vv. 3–4"; the chapter is taken
+     from the reference before; off by default; indexed ones are yellow);
    * **Index the bibliography** (off by default: a commentary title such as
      *Luke 1:1–9:50* is not a reference to Luke);
    * **Verses cited in Hebrew numbering** ("Joel 2:28 [3:1 MT]"): index the
@@ -73,11 +75,13 @@ In the main window:
 4. Click **Scan**. A progress bar shows how far it has got.
 5. Review the list.
    * **Yellow rows** are indexed but worth a look: the book came from context, a
-     name needs checking ("3 Kings" = 1 Kings, Vulgate numbering), a verse is in
+     name needs checking ("3 Kings" = 1 Kings, Vulgate numbering), a verse-only
+     reference took its chapter from context, a verse is in
      Hebrew numbering, or a PDF's OCR was read through ("Gen. l:l").
    * **Blue rows** are open-ended references ("Rev 2:18ff."): indexed, and sorted
      after 2:18 and before 2:18–19.
-   * **Grey rows** won't be indexed: verse-only ("v. 23"), whole chapters,
+   * **Grey rows** won't be indexed: verse-only ("v. 23", unless that setting is
+     on), whole chapters,
      possible titles in italics, volume:page citations ("HALOT, 1:93"),
      impossible verses ("Joel 1:118"), quotations, the bibliography, the
      Apocrypha when it isn't indexed, and **unknown book names**. An unknown name
@@ -87,7 +91,9 @@ In the main window:
      alphabetically); click again to reverse; **Reading order** goes back.
      **Show**, **How found**, **Where** (body, footnotes, endnotes) and the index
      filter combine.
-   * Double-click a row (or press Space) to include or exclude it. **Edit…**
+   * Double-click a row (or press Space) to include or exclude it. To change
+     many at once, Ctrl+click or Shift+click them, or press **Ctrl+A** for every
+     row shown (e.g. after **Show: Verse only**), then **Include** or **Exclude**. **Edit…**
      corrects a reference or files a word under another heading. **Add
      reference…** tags one the scan missed. For a PDF, **Open PDF at this page**
      opens the page in your PDF reader.

@@ -38,6 +38,11 @@ s["apocrypha"] = True
 run(s, ["Scripture index markers added: 13", "Bibliography (not indexed)"])
 print("OK   InDesign script (Scripture only) ran against the mock document")
 
+s["verse_only"] = True              # "In verse 18 he adds more": the verse-only reference is indexed
+run(s, ["Scripture index markers added: 14"])
+print("OK   InDesign script indexes verse-only references when asked")
+s["verse_only"] = False
+
 s["words"] = {"scripts": {"greek": {"enabled": True}, "hebrew": {"enabled": True}}}
 s["term_sets"] = [{"id": "set1", "name": "Subjects", "enabled": True, "title": "Subject Index",
                    "entries": [{"heading": "covenant", "forms": ["covenant"]},

@@ -60,6 +60,8 @@ def include_by_default(status: str, settings: dict) -> bool:
     """Is a Scripture hit with this status indexed unless the user says otherwise?"""
     if status == "chapter-only":
         return bool(settings.get("whole_chapters"))
+    if status == "verse-only":
+        return bool(settings.get("verse_only"))
     if status == "mt":
         return settings.get("mt_mode", "label") != "exclude"
     return status in INDEXED_STATUSES
@@ -504,6 +506,9 @@ def build(scan_res: ScanResult, opts: BuildOptions, log=print, progress=None) ->
             extra.append((d.title, d.letter, xrefs))
         else:
             msgs.append(f"Nothing was indexed for “{d.title}”, so it was left out.")
+    if D.EM_SPACE in opts.separator:
+        log("The em space between entries and page numbers is written as an em quad (the same width): "
+            "Word shows an em space in its index as “#”.")
     D.append_index(pkg, opts.heading or cat.index_title, opts.columns, opts.separator, opts.new_page,
                    groups, single_letter, extra, scripture=fresh.scripture)
     progress(0.5, "Saving the indexed copy")

@@ -835,7 +835,17 @@ def _heading_para(pkg, text, level, page_break=False):
     return p
 
 
+EM_SPACE, EM_QUAD = "\u2003", "\u2001"
+
+
+def word_separator(separator: str) -> str:
+    """The separator as it can go in Word's INDEX field.  Word turns an em space (U+2003) there into
+    "#" (tested in Word, 2026-12-09), but keeps an em quad (U+2001), which is the same width."""
+    return separator.replace(EM_SPACE, EM_QUAD)
+
+
 def _index_field_para(cols: int, separator: str, group: str | None):
+    separator = word_separator(separator)
     p = _el("p")
     p.append(_run_with(_el("fldChar", {"fldCharType": "begin"})))
     p.append(_run_with(_el("instrText", text=f' INDEX \\y \\c "{cols}" \\e "')))

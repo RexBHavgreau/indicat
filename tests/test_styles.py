@@ -176,6 +176,18 @@ def test_link_styles(tmpdir: Path):
     check(not D.keep_own_styles(pkg2) and not pkg2.extra_parts, "nothing to do when it is off")
 
 
+def test_em_space_in_word_field(tmpdir: Path):
+    """Word shows an em space in its INDEX field as "#": Indicat writes an em quad (same width)."""
+    from lxml import etree
+    from indicat import docx_io as D
+    for sep in ("\u2003", " \u2003 "):
+        code = "".join(etree.ElementTree(D._index_field_para(2, sep, None)).getroot().itertext())
+        check("\u2001" in code and "\u2003" not in code, f"em space written as an em quad ({sep!r})")
+    code = "".join(D._index_field_para(2, "\u2002", None).itertext())
+    check("\u2002" in code, "the en space is left as it is (Word keeps it)")
+    assert D.word_separator(", ") == ", "
+
+
 def main():
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
@@ -184,6 +196,7 @@ def main():
         test_choice(td)
         test_plain(td)
         test_link_styles(td)
+        test_em_space_in_word_field(td)
     if fails:
         print(f"{fails} failed")
         sys.exit(1)

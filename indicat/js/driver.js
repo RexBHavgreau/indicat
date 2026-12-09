@@ -119,6 +119,7 @@ function langFlags(para) {
 }
 function includeByDefault(status) {
     if (status === "chapter-only") return !!DATA.opts.wholeChapters;
+    if (status === "verse-only") return !!DATA.opts.verseOnly;
     if (status === "mt") return DATA.opts.mtMode !== "exclude";
     return !!INDEXED[status];
 }
