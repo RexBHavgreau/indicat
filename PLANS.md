@@ -27,6 +27,40 @@ stops at anything that isn't "roman. verse" or a bare verse, and where a book na
 ("Cant. ii. 4; 1 Paralip. xvi. 1" stays two references). Tests: `test_parser.test_older_citation_styles`,
 `test_pdf.test_old_style_lists`.
 
+### 2. Option to index verse-only references
+
+**Found (2026-12-09):** "verse-only" references ("(v. 16)", "(vv. 3–4)", the chapter taken from
+context) are never indexed by default, and there's no setting to change that; in Beaux's book
+most of them needed indexing.
+
+**Decided (2026-12-09):** a setting like "Index references to whole chapters": "Index verse-only
+references (chapter from context)", in the main window and the Index menu, off by default, kept
+with the book's settings. `pipeline.include_by_default` gives "verse-only" hits the setting's
+value; the same in the InDesign script (`jsx.build_data` opts, `driver.js` inclusion), with a
+parity test. Hits whose chapter is unclear ("unresolved") stay out either way.
+
+### 3. Review list: act on many rows at once
+
+**Found (2026-12-09):** no apparent way to include many rows at once. Include/Exclude already
+act on every selected row, but only Ctrl-click and Shift-click select several, nothing says
+so, and Space / double-click work on one row only.
+
+**Decided (2026-12-09):** Ctrl+A selects every row shown (so a filter such as "Verse only",
+then Ctrl+A, then Include does the lot); Space and double-click with several rows selected
+include them all (or exclude them all if all are already included); a short hint by the
+Include button ("Ctrl+click or Shift+click to choose several rows; Ctrl+A for all shown").
+
+### 4. Fix: em space separator came out as "#" in Word's live index
+
+**Found (2026-12-09):** separation "Em space" gave "#" between entry and page numbers in the
+updating index. Indicat writes the em space straight into the INDEX field (`\e "<U+2003>"`,
+`docx_io._index_field_para`), which looks correct, so Word is doing something to it.
+
+**Open question for Beaux:** which way of writing it works in Word. Sent him "Em space
+test.docx" (four INDEX fields: A as now; B a nested `SYMBOL 8195 \u` field; C the em space with
+the font named on its run; D an ordinary space). Build the fix with whichever works; the
+en space (U+2002) likely needs the same.
+
 ## 0.4.2 (released 2026-10-18; see CHANGELOG.md)
 
 ### 1. PDF route: two-column pages (built 2026-10-16)
