@@ -63,6 +63,7 @@ def build_data(settings: dict) -> dict:
         "books": {b.id: [b.name, b.section, b.rank, b.chapters] for b in cat.books.values()},
         "scripture": bool(settings.get("scripture", True)),
         "opts": {"wholeChapters": bool(settings.get("whole_chapters")),
+                 "verseOnly": bool(settings.get("verse_only")),
                  "mtMode": settings.get("mt_mode", "label"),
                  "indexBib": bool(settings.get("index_bibliography"))},
         "terms": terms_data(settings),

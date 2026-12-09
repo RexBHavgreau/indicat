@@ -104,6 +104,9 @@ and for the PDF route (save it as PDF and scan that).
 
 - 0.4.3: roman-numeral lists ("Heb. iii. 7, ix. 8, x. 15") tested on made-up text and a made-up
   PDF only, not yet on the OCR'd book where they were found.
+- 0.4.3: the em quad in place of the em space was checked in Word by hand (test documents, Dec
+  2026), not yet in a full build; the verse-only checkbox, "Verse only" filter, Ctrl+A and the
+  several-row Space/double-click not seen on screen (no tkinter here).
 
 - 0.4.1: the update in place on Windows (0.4.1 updating to a later release): download, start
   the new version, delete the old one, shortcuts and taskbar pins retargeted (Windows may only

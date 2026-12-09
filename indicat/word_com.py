@@ -254,7 +254,8 @@ def paginate(path: Path, occs, opts, log=print, final_path: Path | None = None) 
         if fields and marker:
             note_occs = [o for o in occs if o.bookmark and o.in_note]
             names = {o.ref.book_name for o in occs if o.ref and getattr(o, "is_scripture", True)}
-            results = _match_fields(doc, fields, opts.separator, marker, note_occs, names)
+            from .docx_io import word_separator
+            results = _match_fields(doc, fields, word_separator(opts.separator), marker, note_occs, names)
             for fld, entries, assign, unmatched in results:
                 for (ei, li), group in assign.items():
                     for o in group:

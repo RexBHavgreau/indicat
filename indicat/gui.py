@@ -25,7 +25,7 @@ from .pipeline import (FINAL_MODES, FOOTNOTE_MODES, LIVE_MODES, SEPARATORS, TERM
 from .profiles import LANGUAGE_ORDER, PROFILES
 
 # rows worth a second look (yellow)
-REVIEW_STATUSES = {"inferred", "inferred-weak", "check-name", "mt", "word-check", "ocr"}
+REVIEW_STATUSES = {"inferred", "inferred-weak", "verse-only", "check-name", "mt", "word-check", "ocr"}
 LAYOUTS = {"single": "One index", "testaments": "Old and New Testament (Apocrypha with OT)",
            "sections": "By section (OT, Apocrypha, NT, Other)"}
 MT_MODES = {"label": "Index them, marked [MT]", "exclude": "Leave them out"}
@@ -267,7 +267,7 @@ class WelcomeDialog(tk.Toplevel):
 
 # ---------------------------------------------------------------------------
 class App(tk.Tk):
-    SHOW = ["All", "Indexed", "To check (yellow)", "Not indexed", "Chapter only", "Open-ended (ff)",
+    SHOW = ["All", "Indexed", "To check (yellow)", "Not indexed", "Chapter only", "Verse only", "Open-ended (ff)",
             "Quotations (not indexed)"]
     WHERE = ["Anywhere", "Body", "Footnotes", "Endnotes"]
 
@@ -313,6 +313,7 @@ class App(tk.Tk):
         # variables shared by the main window and the Index menu
         self.apoc = tk.BooleanVar(value=s.get("apocrypha", False))
         self.whole = tk.BooleanVar(value=s.get("whole_chapters", False))
+        self.verse_only = tk.BooleanVar(value=s.get("verse_only", False))
         self.bib = tk.BooleanVar(value=s.get("index_bibliography", False))
         self.mt = tk.StringVar(value=s.get("mt_mode", "label"))
         self.font_mode = tk.StringVar(value=s.get("index_font", "body"))
@@ -336,6 +337,8 @@ class App(tk.Tk):
         idxm.add_separator()
         idxm.add_checkbutton(label="Index the Apocrypha", variable=self.apoc, command=self._scan_settings_changed)
         idxm.add_checkbutton(label="Index references to whole chapters", variable=self.whole,
+                             command=self._rules_changed)
+        idxm.add_checkbutton(label="Index verse-only references (chapter from context)", variable=self.verse_only,
                              command=self._rules_changed)
         idxm.add_checkbutton(label="Index the bibliography", variable=self.bib, command=self._scan_settings_changed)
         mtm = tk.Menu(idxm, tearoff=0)
@@ -438,8 +441,12 @@ class App(tk.Tk):
         self.custom_entry = ttk.Entry(opts, textvariable=self.custom_sep, width=8)
         self.custom_entry.grid(row=2, column=4, sticky="w", pady=(6, 0))
         self._sep_changed()
-        ttk.Checkbutton(opts, text="Index references to whole chapters (“Proverbs 5”)", variable=self.whole,
-                        command=self._rules_changed).grid(row=2, column=5, sticky="w", pady=(6, 0))
+        special = ttk.Frame(opts)
+        special.grid(row=2, column=5, sticky="w", pady=(6, 0))
+        ttk.Checkbutton(special, text="Index references to whole chapters (“Proverbs 5”)", variable=self.whole,
+                        command=self._rules_changed).pack(anchor="w")
+        ttk.Checkbutton(special, text="Index verse-only references (“v. 16”, chapter from context)",
+                        variable=self.verse_only, command=self._rules_changed).pack(anchor="w")
 
         self.new_page = tk.BooleanVar(value=s.get("new_page", True))
         ttk.Checkbutton(opts, text="Start the index on a new page", variable=self.new_page).grid(
@@ -496,6 +503,8 @@ class App(tk.Tk):
         bar.pack(fill="x", pady=(6, 0))
         ttk.Button(bar, text="Include", command=lambda: self._set_include(True)).pack(side="left")
         ttk.Button(bar, text="Exclude", command=lambda: self._set_include(False)).pack(side="left", padx=4)
+        ttk.Label(bar, text="Ctrl+click or Shift+click for several rows; Ctrl+A for all shown",
+                  foreground="#666").pack(side="left", padx=(0, 8))
         ttk.Button(bar, text="Edit…", command=self._edit).pack(side="left")
         ttk.Button(bar, text="Add reference…", command=self._add_ref).pack(side="left", padx=4)
         self.pdf_btn = ttk.Button(bar, text="Open PDF at this page", command=self._open_pdf, state="disabled")
@@ -522,7 +531,9 @@ class App(tk.Tk):
         tv.pack(side="left", fill="both", expand=True, pady=(6, 0))
         ys.pack(side="left", fill="y", pady=(6, 0))
         tv.bind("<Double-1>", lambda e: self._toggle())
-        tv.bind("<space>", lambda e: self._toggle())
+        tv.bind("<space>", lambda e: (self._toggle(), "break")[1])
+        tv.bind("<Control-a>", lambda e: (self._select_all(), "break")[1])
+        tv.bind("<Control-A>", lambda e: (self._select_all(), "break")[1])
         tv.bind("<<TreeviewSelect>>", lambda e: self._sel_changed())
         self.tv = tv
 
@@ -849,6 +860,8 @@ class App(tk.Tk):
             return not o.include
         if f == "Chapter only":
             return o.status == "chapter-only"
+        if f == "Verse only":
+            return o.status == "verse-only"
         if f == "Open-ended (ff)":
             return o.open_ended
         return True
@@ -939,7 +952,13 @@ class App(tk.Tk):
         self._fill()
         self.tv.selection_set([k for k in keep if self.tv.exists(k)])
 
+    def _select_all(self):
+        """Select every row shown (after the filters)."""
+        self.tv.selection_set(self.tv.get_children())
+
     def _toggle(self):
+        """Space / double-click: one row switches; several rows are all included, or all excluded
+        when every one of them is already included."""
         sel = self._selected()
         if len(sel) == 1:
             o = sel[0]
@@ -947,6 +966,8 @@ class App(tk.Tk):
                 self._edit()
                 return
             self._set_include(not o.include)
+        elif sel:
+            self._set_include(not all(o.include for o in sel if o.indexable))
 
     def _edit(self):
         sel = self._selected()
@@ -990,13 +1011,13 @@ class App(tk.Tk):
             self._say(msg + f" (printed page {o.page})")
 
     def _rules_changed(self):
-        """Whole chapters / [MT]: re-decide the rows the user hasn't touched, without a new scan."""
+        """Whole chapters / verse only / [MT]: re-decide the rows the user hasn't touched, without a new scan."""
         self._store_opts()
         if not self.result:
             return
         for o in self.result.occurrences:
             if o.is_scripture and o.ref is not None and not o.edited and not getattr(o, "user_set", False) \
-                    and o.status in ("chapter-only", "mt"):
+                    and o.status in ("chapter-only", "verse-only", "mt"):
                 o.include = include_by_default(o.status, self.settings)
         self._fill()
 
@@ -1091,6 +1112,7 @@ class App(tk.Tk):
         self.settings["language"] = code
         self.settings["apocrypha"] = bool(self.apoc.get())
         self.settings["whole_chapters"] = bool(self.whole.get())
+        self.settings["verse_only"] = bool(self.verse_only.get())
         self.settings["index_bibliography"] = bool(self.bib.get())
         self.settings["mt_mode"] = self.mt.get() or "label"
         self.settings["index_font"] = self.font_mode.get() or "body"
@@ -1110,6 +1132,7 @@ class App(tk.Tk):
         self.lang.set(PROFILES.get(s.get("language", "en"), PROFILES["en"])["name"])
         self.apoc.set(s.get("apocrypha", False))
         self.whole.set(s.get("whole_chapters", False))
+        self.verse_only.set(s.get("verse_only", False))
         self.bib.set(s.get("index_bibliography", False))
         self.mt.set(s.get("mt_mode", "label"))
         self.font_mode.set(s.get("index_font", "body"))

@@ -7,7 +7,7 @@ with Beaux.
 
 ## 0.4.3
 
-### 1. PDF route: lists of references with roman chapter numbers (built 2026-10-24, on the branch)
+### 1. PDF route: lists of references with roman chapter numbers (built 2026-10-24, merged)
 
 **Found on:** an old OCR'd book (2026-10-20). "Heb. iii. 7, ix. 8, x. 15" gives only Hebrews 3:7;
 "Matt. v. 3, 9, vi. 9" only Matthew 5:3. The modern form ("Heb. 3:7, 9:8, 10:15") gives all three.
@@ -26,6 +26,56 @@ status "chain" (or the first reference's status, e.g. "check-name" for Vulgate n
 stops at anything that isn't "roman. verse" or a bare verse, and where a book name begins
 ("Cant. ii. 4; 1 Paralip. xvi. 1" stays two references). Tests: `test_parser.test_older_citation_styles`,
 `test_pdf.test_old_style_lists`.
+
+### 2. Option to index verse-only references (built 2026-12-09)
+
+**Found (2026-12-09):** "verse-only" references ("(v. 16)", "(vv. 3–4)", the chapter taken from
+context) are never indexed by default, and there's no setting to change that; in Beaux's book
+most of them needed indexing.
+
+**Decided (2026-12-09):** a setting like "Index references to whole chapters": "Index verse-only
+references (chapter from context)", in the main window and the Index menu, off by default, kept
+with the book's settings. `pipeline.include_by_default` gives "verse-only" hits the setting's
+value; the same in the InDesign script (`jsx.build_data` opts, `driver.js` inclusion), with a
+parity test. Hits whose chapter is unclear ("unresolved") stay out either way.
+
+### 3. Review list: act on many rows at once (built 2026-12-09)
+
+**Found (2026-12-09):** no apparent way to include many rows at once. Include/Exclude already
+act on every selected row, but only Ctrl-click and Shift-click select several, nothing says
+so, and Space / double-click work on one row only.
+
+**Decided (2026-12-09):** Ctrl+A selects every row shown (so a filter such as "Verse only",
+then Ctrl+A, then Include does the lot); Space and double-click with several rows selected
+include them all (or exclude them all if all are already included); a short hint by the
+Include button ("Ctrl+click or Shift+click to choose several rows; Ctrl+A for all shown").
+
+**Built:** also a "Verse only" filter in the review list, and included verse-only rows are
+marked yellow ("to check") in the review list and the proofreading list (`REVIEW_STATUSES`,
+`proof.CHECK_STATUSES`), as the chapter comes from context. Settings version 7.
+
+### 4. Fix: em space separator came out as "#" in Word's live index (built 2026-12-09)
+
+**Found (2026-12-09):** separation "Em space" gave "#" between entry and page numbers in the
+updating index. Indicat writes the em space straight into the INDEX field (`\e "<U+2003>"`,
+`docx_io._index_field_para`), which looks correct, so Word is doing something to it.
+
+**Test 1 (Beaux, 2026-12-09):** A (as now) → "3:14#1"; B (nested SYMBOL field) → "3:141", the
+nested field dropped; C (font named on the run) → "#"; D (ordinary space) → "3:14 1". So Word's
+live index can't hold an em space in `\e`, however it's written. Likely cause: Word only takes
+characters of the old Windows code page there (no em or en space in it).
+
+**Test 2 (Beaux, 2026-12-09):** E em dash, F en space, G two and H four no-break spaces all come
+through. So it isn't the code page: Word refuses U+2003 (em space) in particular.
+
+**Test 3 (Beaux, 2026-12-09):** I em quad (U+2001) and J two en spaces both come through, the em
+quad the same width as an em space typed in the text.
+
+**Decided (2026-12-09):** in Word's INDEX field, write the em space (U+2003) as an em quad
+(U+2001), in `docx_io._index_field_para`, for the "Em space" choice and for a custom separator
+containing an em space; a line in the log says so. `word_com` reads the separator back from the
+field code, so it follows. The PDF route writes its index itself and keeps the real em space.
+Test: the field code holds U+2001, never U+2003.
 
 ## 0.4.2 (released 2026-10-18; see CHANGELOG.md)
 

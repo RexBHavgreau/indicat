@@ -19,7 +19,7 @@ from .catalog import DEFAULT_SECTION_ORDER, build_catalog
 from .lang import get_language
 from .profiles import PROFILES
 
-SETTINGS_VERSION = 6          # bump when the layout of the file changes; see migrate()
+SETTINGS_VERSION = 7          # bump when the layout of the file changes; see migrate()
 
 DEFAULTS = {
     "language": "en",
@@ -55,6 +55,8 @@ DEFAULTS = {
     "kept_old_versions": [],             # older copies of Indicat the user chose to keep (not asked again)
     # 0.4.2
     "pdf_pages": {},                     # PDF (lower-case full path) -> the PDF pages to index, e.g. "9–880"
+    # 0.4.3
+    "verse_only": False,                 # index verse-only references ("v. 16"), the chapter from context
 }
 # keys that are personal/machine-specific and are not exported
 LOCAL_KEYS = {"last_file", "out_dir", "last_indexed", "use_word", "_migrated_from", "_settings_version",
@@ -122,6 +124,9 @@ def migrate(data: dict) -> dict:
         pass
     if ver < 6:
         # 0.4.2 added the page range kept for each PDF; it starts empty, so nothing to convert
+        pass
+    if ver < 7:
+        # 0.4.3 added the option to index verse-only references; it starts off, so nothing to convert
         pass
     data["_settings_version"] = SETTINGS_VERSION
     return data
