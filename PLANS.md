@@ -61,12 +61,17 @@ nested field dropped; C (font named on the run) → "#"; D (ordinary space) → 
 live index can't hold an em space in `\e`, however it's written. Likely cause: Word only takes
 characters of the old Windows code page there (no em or en space in it).
 
-**Test 2 sent:** E em dash, F en space, G two no-break spaces, H four no-break spaces.
+**Test 2 (Beaux, 2026-12-09):** E em dash, F en space, G two and H four no-break spaces all come
+through. So it isn't the code page: Word refuses U+2003 (em space) in particular.
 
-**Likely fix (decide after test 2):** for a live index, write a stand-in Word accepts (e.g. no-break
-spaces) and say so in the log; in the finished/static copy Indicat makes, swap it for a real
-em space (Indicat already edits the finished copy's text, `word_com`). The PDF route writes its
-index itself, so the em space is fine there. Same for the en space.
+**Test 3 (Beaux, 2026-12-09):** I em quad (U+2001) and J two en spaces both come through, the em
+quad the same width as an em space typed in the text.
+
+**Decided (2026-12-09):** in Word's INDEX field, write the em space (U+2003) as an em quad
+(U+2001), in `docx_io._index_field_para`, for the "Em space" choice and for a custom separator
+containing an em space; a line in the log says so. `word_com` reads the separator back from the
+field code, so it follows. The PDF route writes its index itself and keeps the real em space.
+Test: the field code holds U+2001, never U+2003.
 
 ## 0.4.2 (released 2026-10-18; see CHANGELOG.md)
 
